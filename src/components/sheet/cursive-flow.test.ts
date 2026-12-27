@@ -1,20 +1,24 @@
 import { describe, expect, it } from "vitest";
 
 import { CURSIVE } from "@/engine/sheets/hands/cursive";
+import { CURSIVE_MODERN } from "@/engine/sheets/hands/cursive-modern";
+import { CURSIVE_UK } from "@/engine/sheets/hands/cursive-uk";
 import { glyphOf, type Hand } from "@/engine/sheets/hands/hand";
 
 import { parseStroke, placeStroke, type Segment } from "./glyphs";
 import { joined, type Placed } from "./joined";
 
 /**
- * Whether the looped hand's line flows: the pen never turns a little.
+ * Whether a cursive hand's line flows: the pen never turns a little.
  *
  * A node is one of two things — a place the pen carries straight on, where the
  * two sides meet along one line, or a corner the pen really makes, the point
  * of an `i` or the top of a retraced stem, which turns a long way. A turn in
  * between is a kink drawn by accident (handles that do not line up, or a
  * short handle that rounding to whole units bent), and at pen width it reads
- * as a lump in the line.
+ * as a lump in the line. Two straight lines that meet, the arm and stem of a
+ * print `Y`, are a corner whatever the angle, so only a node with a curve on
+ * one side is judged.
  */
 const CARRIES_ON = 2;
 const CORNER = 45;
@@ -47,7 +51,7 @@ function tangents(s: Segment, from: Pt): { start: Pt; end: Pt } {
 function turns(stroke: Segment[]): Array<{ at: Pt; degrees: number }> {
   const out: Array<{ at: Pt; degrees: number }> = [];
   let at: Pt = { x: 0, y: 0 };
-  let previous: { end: Pt } | null = null;
+  let previous: { end: Pt; straight: boolean } | null = null;
   for (const segment of stroke) {
     if (segment.type === "M") {
       at = endOf(segment);
@@ -55,14 +59,15 @@ function turns(stroke: Segment[]): Array<{ at: Pt; degrees: number }> {
       continue;
     }
     const t = tangents(segment, at);
-    if (previous) {
+    const straight = segment.type === "L";
+    if (previous && !(previous.straight && straight)) {
       const dot = Math.max(
         -1,
         Math.min(1, previous.end.x * t.start.x + previous.end.y * t.start.y),
       );
       out.push({ at, degrees: (Math.acos(dot) * 180) / Math.PI });
     }
-    previous = { end: t.end };
+    previous = { end: t.end, straight };
     at = endOf(segment);
   }
   return out;
@@ -87,10 +92,14 @@ function set(hand: Hand, text: string): Placed[] {
   });
 }
 
-describe("the looped hand's flow", () => {
+describe.each([
+  ["looped", CURSIVE],
+  ["unlooped", CURSIVE_MODERN],
+  ["fully joined", CURSIVE_UK],
+])("the %s hand's flow", (_, hand) => {
   it("has no accidental kink inside any drawn letter", () => {
     const found: string[] = [];
-    for (const [character, glyph] of Object.entries(CURSIVE.glyphs)) {
+    for (const [character, glyph] of Object.entries(hand.glyphs)) {
       glyph.strokes.forEach((stroke, i) => {
         for (const n of accidental(parseStroke(stroke))) {
           found.push(
@@ -108,7 +117,7 @@ describe("the looped hand's flow", () => {
     for (const a of LOWER) for (const b of LOWER) pairs.push(a + b);
     for (const a of UPPER) for (const b of LOWER) pairs.push(a + b);
     for (const pair of pairs) {
-      for (const unit of joined(set(CURSIVE, pair))) {
+      for (const unit of joined(set(hand, pair))) {
         for (const stroke of unit) {
           for (const n of accidental(stroke)) {
             found.push(

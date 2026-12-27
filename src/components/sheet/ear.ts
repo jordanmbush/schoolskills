@@ -12,8 +12,12 @@ import { endOf, headingIn, headingOut, reversed, tenth, unit } from "./links";
  */
 const EAR_ON = 0.05;
 const EAR_FROM_ENDS = 0.15;
-/** An arm ending this near the join, as a share of the lead-in, is already touching it. */
-const EAR_TOUCHES = 0.04;
+/**
+ * An arm ending this near the join, as a share of the lead-in, is already
+ * touching it. Any looser and an arm that ends a little past the join is left
+ * as drawn, and shows as a tick poking through the line.
+ */
+const EAR_TOUCHES = 0.01;
 
 /**
  * Where the letter turns back on its own lead-in, as an index into `first`,

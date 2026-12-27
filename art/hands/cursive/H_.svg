@@ -51,8 +51,8 @@
     <text x="150" y="1780" font-family="sans-serif" font-size="22" fill="#5b7fa6">Ink starts wherever you like: the ingest sets the side bearings.</text>
   </g>
   <g inkscape:groupmode="layer" id="strokes" inkscape:label="strokes">
-    <path d="M 352 350 C 410 281 525 150 625 150 S 727 288 675 450 L 447 1150" fill="none" stroke="#111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 1336 150 L 1011 1150" fill="none" stroke="#111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 1011 1150 C 1131 782 1096 654 891 613 S 587 673 587 748 S 686 861 816 861 S 1100 820 1345 716" fill="none" stroke="#111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 362 360 C 435 273 490 150 600 150 C 640 150 670 170 687 195 C 728 256 699 337 683 386 L 435 1150" fill="none" stroke="#111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 1305 150 L 980 1150" fill="none" stroke="#111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 980 1150 L 985 1135 C 1015 1045 1082 855 981 712 C 935 647 860 605 773 605 C 679 605 625 657 609 706 C 596 746 610 783 622 800 C 656 848 719 855 768 855 C 903 855 1118 801 1300 720" fill="none" stroke="#111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>

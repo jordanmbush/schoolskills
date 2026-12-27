@@ -70,13 +70,13 @@ describe("the unlooped cursive hand", () => {
     }
   });
 
-  it("marks the round letters, whose crown a join lands on", () => {
-    for (const letter of "acdgoq") {
+  it("marks the round letters and the s, whose crown a join lands on", () => {
+    for (const letter of "acdgoqs") {
       expect(CURSIVE_MODERN.glyphs[letter].join?.top, letter).toBeGreaterThan(
         0,
       );
     }
-    for (const letter of "befhijklmnprstuvwxyz") {
+    for (const letter of "befhijklmnprtuvwxyz") {
       expect(CURSIVE_MODERN.glyphs[letter].join?.top, letter).toBeUndefined();
     }
   });

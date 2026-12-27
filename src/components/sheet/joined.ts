@@ -35,7 +35,8 @@
  * bar of an `e` the join arrives heading that way and the curve flows
  * into the letter. Down a stem — the unlooped models draw every `i`, `t`,
  * `n` and `b` from the top, with nothing for a join to replace — the join
- * arrives along the straight line from where it left, since a pen with no
+ * arrives along the straight line from where it left, or a little less
+ * steeply where that line is nearly upright, since a pen with no
  * lead-in to trace goes to the top of the stem directly and turns there.
  * Arriving the way the stem sets off would swing the join up over the top
  * of the stem and back down into it.
@@ -68,12 +69,24 @@ export type Placed = {
 };
 
 /**
+ * The steepest a join arrives at the top of a stem, as rise over run. A join
+ * leaves the baseline level, so one that arrived any steeper would have to
+ * swing out against a tall stem and climb the last half of it in the same ink.
+ */
+const STEEPEST = 1.7;
+
+/**
  * How a join arrives at a letter with no lead-in and no bowl: the way the
  * letter sets off, unless that is downward, when it is the straight line in
- * from where the join left. `from` and `to` are on the sheet, y down.
+ * from where the join left, or `STEEPEST` if that line is steeper. `from` and
+ * `to` are on the sheet, y down.
  */
 function entering(from: Point, to: Point, setsOff: Point): Point {
-  return setsOff.y > 0 ? unit(from, to) : setsOff;
+  if (setsOff.y <= 0) return setsOff;
+  const straight = unit(from, to);
+  return straight.y < 0 && -straight.y > STEEPEST * straight.x
+    ? unit({ x: 0, y: 0 }, { x: 1, y: -STEEPEST })
+    : straight;
 }
 
 /**
@@ -235,7 +248,7 @@ export function joined(letters: Placed[], ground?: Ground): Segment[][][] {
       let from = skip;
       const lands =
         ground !== undefined && skip > 1
-          ? landing(first, before, skip, tailAt, run.exit.at, ground)
+          ? landing(first, before, skip, tailAt, run.exit, ground)
           : null;
       if (lands !== null) {
         start = lands.at;
