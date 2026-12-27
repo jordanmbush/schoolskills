@@ -73,6 +73,24 @@ describe("a join from the top of a letter", () => {
     expect(Math.min(...drawn.map((s) => endOf(s).y))).toBe(0);
   });
 
+  it("lands partway up the bar of an e, whose lead-in the rest of the letter crosses", () => {
+    // Low entry at (75, 88), the bar up to the right, over the top and back down across it.
+    const e: Placed = {
+      strokes: [
+        parseStroke(
+          "M 60 97 L 75 88 C 90 82 110 76 110 63 C 110 54 104 50 96 50 C 84 50 78 64 78 76 C 78 92 86 100 96 100 L 115 92",
+        ),
+      ],
+      join: { lead: 1, tail: 1 },
+    };
+    const drawn = line([high(0), e], ground);
+    const lands = endOf(link(drawn));
+    expect(lands.y).toBeLessThan(88);
+    expect(lands.y).toBeGreaterThan(63);
+    // The eye stays shut: the join itself passes the side of the letter.
+    expect(lands.x).toBeGreaterThan(78);
+  });
+
   it("lands at the end of the lead-in when the ground is not given", () => {
     const drawn = line([high(0), l(60)]);
     expect(endOf(link(drawn))).toEqual({ x: 75, y: 80 });
@@ -168,5 +186,23 @@ describe("the link between two letters", () => {
     link(drawn).points.forEach((value, i) => {
       expect(value).toBeCloseTo(smooth.points[i], 0);
     });
+  });
+
+  it("climbs to the top of a tall stem without running up against it", () => {
+    const tall: Placed = {
+      strokes: [parseStroke("M 45 0 L 45 100 L 60 90")],
+      join: { lead: 0, tail: 1 },
+    };
+    const foot: Placed = {
+      strokes: [parseStroke("M 0 50 L 0 90 C 0 98 8 100 20 100 L 35 100")],
+      join: { lead: 0, tail: 1 },
+    };
+    const drawn = line([foot, tall]);
+    const climb = drawn[3];
+    expect(endOf(climb)).toEqual({ x: 45, y: 0 });
+    const points = flatten([{ type: "M", points: [20, 100] }, climb], 40);
+    for (const p of points.filter((q) => q.y > 30)) {
+      expect(p.x, `at height ${100 - p.y}`).toBeLessThan(42);
+    }
   });
 });

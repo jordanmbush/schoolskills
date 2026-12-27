@@ -48,7 +48,7 @@
     <text x="150" y="1780" font-family="sans-serif" font-size="22" fill="#5b7fa6">Ink starts wherever you like: the ingest sets the side bearings.</text>
   </g>
   <g inkscape:groupmode="layer" id="strokes" inkscape:label="strokes">
-    <path d="M 367 274 C 502 179 555 150 690 150 S 855 179 934 207 S 1097 245 1155 245 S 1320 235 1440 160" fill="none" stroke="#111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M 925 204 L 731 800 C 657 1028 555 1150 355 1150 S 87 1009 40 844 C 172 914 336 908 485 892" fill="none" stroke="#111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 19 260 C 118 188 204 150 289 150 C 354 150 399 170 491 193 C 611 223 660 235 721 235 C 807 235 894 205 972 160" fill="none" stroke="#111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M 491 193 L 307 758 C 287 819 200 1150 -72 1150 C -236 1150 -339 1013 -392 850 C -325 877 -190 921 45 888" fill="none" stroke="#111" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
 </svg>

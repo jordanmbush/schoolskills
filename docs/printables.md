@@ -2571,10 +2571,17 @@ hand carries its own name rather than a reserved one, and
 hands are traced over Playwrite's sources the same way, each at the instance
 and with the alternates that are its model — US Trad, US Modern and GB J —
 which is what makes each the researched model rather than a guess at one.
-The looped hand's letters were later redrawn by eye against school
-handwriting charts, on the same templates: the outline in each template is
-only a guide to size and position there, and the attribution above stays
-because it is still the outline each drawing was made on.
+The cursive hands' letters were later redrawn by eye on the same templates,
+the looped ones against school handwriting charts: the outline in each
+template is only a guide to size and position there, and the attribution
+above stays because it is still the outline each drawing was made on.
+
+A curve that only keeps its direction where two pieces meet still looks
+lumpy if it bends sharply on one side and barely on the other. The letters
+are drawn so the bend carries through as well, and a stem rounds into its
+foot instead of turning a corner there. `cursive-flow.test.ts` holds the
+part of this a test can see: no letter and no pair in any cursive hand has a
+small accidental turn in it.
 
 ### Joins — one line through a word
 
@@ -2596,7 +2603,9 @@ lead-in arrived. Each handle is 0.42 of the distance between the two
 points, unless that makes the curve flatten and climb again, or dip and
 climb, because the tail sets off steeper than the line to the next letter,
 or bends it tighter than the pen would; then the nearest share on a short
-list that bends it one way only and broadly is used (`links.ts`). That one
+list that bends it one way only and broadly is used (`links.ts`). In a link
+much higher than it is wide, a handle reaches at most halfway across, or the
+climb into a tall letter would run into the stem and up it. That one
 rule draws every family in `joins.ts`: a tail leaving the
 baseline flat and a lead-in arriving steep is the diagonal join; the same
 tail into a loop's top is the climb into a tall letter; a check leaving the
@@ -2615,14 +2624,14 @@ the round letters are the one place the join does not land where the
 letter starts. Their `top` is the top of the bowl, from the start over the
 crown, and a join from either line lands on the crown heading right, runs
 back along the top to the start, and the letter is written from there over
-the same ground. From the midline that makes the bridge of `oa` the top of
+the same ground. The `s` of both has a `top` too: a join to where it starts
+would cross its open side and make an 8 of it. From the midline that makes the bridge of `oa` the top of
 the `a`; from the baseline it makes `ea` climb up outside the bowl's back
 and over. Landing anywhere else changes the letter. A bridge that drops
 past the top into the bowl's side leaves an `a` with no top, which reads as
 `u`, and a climb from the baseline to where a `c` starts runs across its
 open side and closes it into an `e`. The `e` is not one of them: its loop
-is closed by the join rising through it, so a join into an `e` from either
-line replaces its lead-in and climbs into the loop the way the lead-in did.
+is closed by the join rising through it.
 
 A bridge from the top of a letter — `b`, `o`, `v` and `w` leave from the
 midline — does not drop to the end of the next letter's lead-in and climb
@@ -2633,10 +2642,11 @@ the letter goes on from there (`landing.ts`). Into a letter whose lead-in
 ends in a point — `i`, `u`, `w`, `p`, `j` and `r` — the bridge runs across
 and arrives at the point heading a little upward, the way the pen turns
 there. A stretch the rest of the
-letter crosses is never skipped, because the crossing is what closes a loop:
-an `e` entered partway up its entry would lose its eye and read as a `c`, so
-a join into an `e` lands at the end of the lead-in as usual and dips into
-it, the way `we` is written.
+letter crosses is skipped only if the bridge makes the crossing itself,
+because the crossing is what closes a loop: an `e` with nothing across its
+back reads as a `c`. So a bridge into an `e` lands halfway up its bar, past
+the back of the loop, which is how `we` is written; where even that would
+miss the crossing it lands at the end of the lead-in as usual.
 
 An `s` turns back on its own lead-in: the arm of its bowl ends on the line
 the letter is entered by, at the ear, and a join replaces that line. After a
@@ -2654,12 +2664,13 @@ long foot of a `C` — sets `overhang` beside it, and the letter after is
 drawn that much closer whether or not they join, so it sits under the
 overhang the way it does on paper. Only a small letter is drawn under it,
 since a capital after it would run into it. A `kern` names the pairs that
-take some of that back: the crossbars of `tt` are meant to meet (and
-are written as one bar, since two level bars that nearly meet are drawn on
-into one, `crossed` in `joined.ts`), a `v`'s arm is not tucked over an
-`e`, and the tail of a `q` is kept off the loop of a `j`. A `pull` is the opposite, for the one letter, `j`, whose loop
-reaches left of the point a join arrives at, so that the link into it is no
-longer than the link into an `i`. A letter that ends a word keeps its whole
+take some of that back: a bridge into an `s` needs room for the ear, the
+arm of a `V` or a `W` is not run into a tall letter, the tail of a `q` is kept off the loop of a `j`, and in the unlooped hands a tall letter after a `c` stands further off, or the climb to it closes the `c` and `ch` reads as `dh`. A `pull` is the opposite, for a letter with
+ink to the left of the point a join arrives at — the loop of a `j`, and in
+the unlooped hands the foot of an `f` and the crossbar of a `t` — so that
+the link into it is no longer than the link into an `i`. The crossbars of
+`tt` nearly meet as a result, and two level bars that nearly meet are drawn
+as one (`crossed` in `joined.ts`). A letter that ends a word keeps its whole
 advance. `tuckOf` is where all four are decided, and `measure` and the
 row ask it.
 
@@ -2700,7 +2711,8 @@ bar of an `e` the join arrives heading that way and the curve flows into
 the letter. Down a stem — every
 `i`, `t`, `n` and `b` of both models — it arrives along the straight line
 from where it left, the way a pen goes to the top of a stem and turns
-there; arriving the way the stem sets off would swing the join up over the
+there, and never steeper than the pen can manage from a level start;
+arriving the way the stem sets off would swing the join up over the
 top of the stem and back down into it. The one entry stroke that is drawn
 rather than decided is the American model's `m`, `n` and `r`, which
 written alone start with a short rise from the left, and that is a lead-in
@@ -2755,6 +2767,7 @@ vocabulary knows.
 | 4     | The other two cursive models, and the join into a letter with no lead-in                                                                                 | `hands/cursive-modern.ts`, `hands/cursive-uk.ts`  |
 | 5     | A font generated from the data — decided against, 2026-09-21: nothing on the site wants outlines of the strokes, and a font is the thing a hand replaced | —                                                 |
 | 6     | The looped hand redrawn: a lead-in on every small letter, round letters as one pen path, joins that bridge, tuck and reach an ear                        | `hands/cursive.ts`, `joined.ts`                   |
+| 7     | Every cursive letter redrawn so its bend carries through, and joins that climb to a tall stem and bridge into an `e` cleanly                             | all three cursive hands, `links.ts`, `landing.ts` |
 
 A face without a hand keeps the outline row, so print ships before any
 cursive is drawn and nothing waits on the whole table.
