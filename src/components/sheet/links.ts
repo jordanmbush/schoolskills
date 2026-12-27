@@ -14,6 +14,16 @@ const HANDLE = 0.42;
  */
 const SHARES = [0.2, 0.3, HANDLE, 0.55];
 
+/**
+ * The most of the way across a handle may reach. A climb into a tall letter is
+ * several times higher than it is wide, and a handle that is a share of the
+ * whole distance would carry it past the stem it is climbing to.
+ */
+const ACROSS = 0.5;
+
+/** How many times higher than wide a link is when `ACROSS` holds it in. */
+const TALL = 1.5;
+
 /** How much more turning than the smoothest link a choice of handles may have and still be preferred for being nearer the usual (radians). */
 const WOBBLE_TOLERANCE = 0.06;
 
@@ -75,9 +85,18 @@ function cubic(
   out: Point,
   to: Point,
   into: Point,
-  outReach: number,
-  intoReach: number,
+  outShare: number,
+  intoShare: number,
 ): Segment {
+  const span = Math.hypot(to.x - from.x, to.y - from.y);
+  const across = ACROSS * Math.abs(to.x - from.x);
+  const steep = Math.abs(to.y - from.y) > TALL * Math.abs(to.x - from.x);
+  const reach = (share: number, heading: Point): number =>
+    steep && Math.abs(heading.x) * share * span > across
+      ? across / Math.abs(heading.x)
+      : share * span;
+  const outReach = reach(outShare, out);
+  const intoReach = reach(intoShare, into);
   return {
     type: "C",
     points: [
@@ -135,11 +154,11 @@ export function connector(
   into: Point,
 ): Segment {
   const span = Math.hypot(to.x - from.x, to.y - from.y);
-  const usual = cubic(from, out, to, into, HANDLE * span, HANDLE * span);
+  const usual = cubic(from, out, to, into, HANDLE, HANDLE);
   if (span === 0) return usual;
   const options = SHARES.flatMap((a) =>
     SHARES.map((b) => {
-      const link = cubic(from, out, to, into, a * span, b * span);
+      const link = cubic(from, out, to, into, a, b);
       const { turns, radius } = shape(from, link);
       return {
         link,

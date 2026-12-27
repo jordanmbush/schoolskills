@@ -4,13 +4,20 @@
  */
 import { distance, flatten, type Point, type Segment } from "./glyphs";
 import { earOf } from "./ear";
-import { endOf, headingIn, headingOut, tenth, unit } from "./links";
+import { connector, endOf, headingIn, headingOut, tenth, unit } from "./links";
 
 /** Where the letters stand on the sheet, in mil: the baseline's y and the height of a small letter. */
 export type Ground = { baseline: number; xHeight: number };
 
 /** How far below where it left a bridge from the top of a letter may sag to meet the next, as a share of the x-height. */
 const SAG = 0.13;
+
+/**
+ * How high up its bar an `e` is met by a bridge, as a share of the x-height.
+ * The bar has crossed the loop's back by then, so the bridge has to cross it
+ * instead.
+ */
+const EYE = 0.5;
 
 /** How much steeper than the line to it a bridge climbs into the point of an `i` or a `u`, in radians, so the corner there is blunter than a square one. */
 const POINT_RISE = (18 * Math.PI) / 180;
@@ -77,6 +84,41 @@ function cross(a: Point[], b: Point[], where: Point, apart: number): boolean {
   return false;
 }
 
+type Landing = { index: number; at: Point; heading: Point; rest: Segment };
+
+/** The first point of a letter at the height `wanted`, as a cut in its stroke. */
+function climbedTo(
+  wanted: number,
+  first: Segment[],
+  before: Point[],
+  tailAt: number,
+  height: (p: Point) => number,
+): (Landing & { before: Segment }) | null {
+  for (let i = 1; i < tailAt; i++) {
+    if (height(endOf(first[i])) < wanted) continue;
+    let low = 0;
+    let high = 1;
+    for (let step = 0; step < 24; step++) {
+      const mid = (low + high) / 2;
+      if (height(cutAt(first[i], before[i], mid).at) < wanted) low = mid;
+      else high = mid;
+    }
+    return { index: i, ...cutAt(first[i], before[i], high) };
+  }
+  return null;
+}
+
+/** What is left of a letter's stroke after a cut, up to its tail. */
+const beyond = (cut: Landing, first: Segment[], tailAt: number): Point[] =>
+  flatten(
+    [
+      { type: "M", points: [cut.at.x, cut.at.y] },
+      cut.rest,
+      ...first.slice(cut.index + 1, tailAt),
+    ],
+    12,
+  );
+
 /**
  * Where a join from the top of a letter lands on the letter after it, or
  * null when it lands at the end of that letter's lead-in as usual. A bridge
@@ -90,11 +132,11 @@ export function landing(
   before: Point[],
   skip: number,
   tailAt: number,
-  exit: Point,
+  exit: { at: Point; heading: Point },
   ground: Ground,
-): { index: number; at: Point; heading: Point; rest: Segment } | null {
+): Landing | null {
   const height = (p: Point) => ground.baseline - p.y;
-  const wanted = height(exit) - SAG * ground.xHeight;
+  const wanted = height(exit.at) - SAG * ground.xHeight;
   if (wanted < height(before[1]) + 0.1 * ground.xHeight) return null;
   // A lead-in that ends in a point, the top of an `i` or a `u`, is not
   // climbed partway: the bridge runs to the point and the letter turns down
@@ -107,7 +149,7 @@ export function landing(
     arriving.x * leaving.x + arriving.y * leaving.y <= 0 &&
     earOf(first, before, skip, tailAt) === null
   ) {
-    const along = unit(exit, before[skip]);
+    const along = unit(exit.at, before[skip]);
     return {
       index: skip,
       at: before[skip],
@@ -118,37 +160,29 @@ export function landing(
       rest: first[skip],
     };
   }
-  for (let i = 1; i < tailAt; i++) {
-    const end = endOf(first[i]);
-    if (height(end) < wanted) continue;
-    let low = 0;
-    let high = 1;
-    for (let step = 0; step < 24; step++) {
-      const mid = (low + high) / 2;
-      if (height(cutAt(first[i], before[i], mid).at) < wanted) low = mid;
-      else high = mid;
-    }
-    const cut = cutAt(first[i], before[i], high);
-    // A stretch the rest of the letter crosses is not skipped: the crossing
-    // is what closes an `e`, and without it the loop is a `c` with a tail.
-    const passed = flatten(
-      [
-        { type: "M", points: [before[1].x, before[1].y] },
-        ...first.slice(1, i),
-        cut.before,
-      ],
-      12,
-    );
-    const ahead = flatten(
-      [
-        { type: "M", points: [cut.at.x, cut.at.y] },
-        cut.rest,
-        ...first.slice(i + 1, tailAt),
-      ],
-      12,
-    );
-    if (cross(passed, ahead, cut.at, 0.3 * ground.xHeight)) return null;
-    return { index: i, at: cut.at, heading: cut.heading, rest: cut.rest };
-  }
-  return null;
+  const cut = climbedTo(wanted, first, before, tailAt, height);
+  if (cut === null) return null;
+  // A stretch the rest of the letter crosses is what closes an `e`: without
+  // it the loop is a `c` with a tail. So it is skipped only where the bridge
+  // makes the same crossing itself.
+  const passed = flatten(
+    [
+      { type: "M", points: [before[1].x, before[1].y] },
+      ...first.slice(1, cut.index),
+      cut.before,
+    ],
+    12,
+  );
+  const apart = 0.3 * ground.xHeight;
+  if (!cross(passed, beyond(cut, first, tailAt), cut.at, apart)) return cut;
+  const eye = climbedTo(ground.xHeight * EYE, first, before, tailAt, height);
+  if (eye === null) return null;
+  const bridge = flatten(
+    [
+      { type: "M", points: [exit.at.x, exit.at.y] },
+      connector(exit.at, exit.heading, eye.at, eye.heading),
+    ],
+    24,
+  );
+  return cross(bridge, beyond(eye, first, tailAt), eye.at, 0) ? eye : null;
 }

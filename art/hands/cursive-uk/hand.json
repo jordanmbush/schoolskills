@@ -7,6 +7,18 @@
   "descent": -500,
   "bearing": 60,
   "space": 320,
+  "pull": {
+    "f": 60,
+    "j": 150,
+    "t": 50
+  },
+  "kern": {
+    "cb": 130,
+    "ch": 130,
+    "ck": 130,
+    "cl": 130,
+    "ct": 60
+  },
   "reach": {
     "tall": "bdfhkl",
     "threeQuarter": "tij",
